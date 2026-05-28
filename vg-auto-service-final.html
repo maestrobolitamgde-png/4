@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VG AUTO SERVICE</title>
+
+<style>
+body{
+    margin:0;
+    background:#000;
+    color:#fff;
+    font-family:Arial;
+    padding:20px;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+}
+
+.card{
+    background:#111;
+    border-radius:20px;
+    padding:20px;
+    margin-top:20px;
+}
+
+input, textarea, select{
+    width:100%;
+    padding:14px;
+    margin-top:10px;
+    border-radius:10px;
+    border:none;
+    background:#1b1b1b;
+    color:white;
+    box-sizing:border-box;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    margin-top:12px;
+    border:none;
+    border-radius:12px;
+    background:#FFD700;
+    color:#000;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.delete-btn{
+    background:red;
+    color:white;
+    margin-top:10px;
+}
+
+h1,h2{
+    color:#FFD700;
+}
+
+.order{
+    background:#1b1b1b;
+    padding:15px;
+    border-radius:15px;
+    margin-top:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>VG AUTO SERVICE</h1>
+
+<div class="card">
+
+<h2>Новый заказ-наряд</h2>
+
+<select id="master">
+<option value="">Выберите мастера</option>
+</select>
+
+<input id="vin" placeholder="VIN код">
+<input id="plate" placeholder="Гос номер">
+<input id="model" placeholder="Марка и модель">
+<input id="owner" placeholder="Имя владельца">
+<input id="phone" placeholder="Телефон владельца">
+
+<textarea id="works" placeholder="Диагностика и необходимые работы"></textarea>
+
+<button onclick="saveOrder()">Сохранить заказ-наряд</button>
+
+</div>
+
+<div class="card">
+
+<h2>Управление мастерами</h2>
+
+<input id="newMaster" placeholder="Имя мастера">
+
+<button onclick="addMaster()">Добавить мастера</button>
+
+<div id="mastersList"></div>
+
+</div>
+
+<div class="card">
+
+<h2>История заказ-нарядов</h2>
+
+<div id="orders"></div>
+
+</div>
+
+</div>
+
+<script>
+
+let masters = JSON.parse(localStorage.getItem('vg_masters')) || [
+    'Виктор',
+    'Алихан',
+    'Артур',
+    'Тимур'
+];
+
+let orders = JSON.parse(localStorage.getItem('vg_orders')) || [];
+
+function saveMasters(){
+    localStorage.setItem('vg_masters', JSON.stringify(masters));
+}
+
+function saveOrders(){
+    localStorage.setItem('vg_orders', JSON.stringify(orders));
+}
+
+function renderMasters(){
+
+    const list = document.getElementById('mastersList');
+    const select = document.getElementById('master');
+
+    list.innerHTML='';
+
+    select.innerHTML='<option value="">Выберите мастера</option>';
+
+    masters.forEach(master=>{
+
+        select.innerHTML += `
+            <option>${master}</option>
+        `;
+
+        list.innerHTML += `
+            <div class="order">
+                <b>${master}</b>
+
+                <button
+                    class="delete-btn"
+                    onclick="removeMaster('${master}')"
+                >
+                    Удалить
+                </button>
+            </div>
+        `;
+    });
+}
+
+function addMaster(){
+
+    const input = document.getElementById('newMaster');
+
+    if(input.value.trim() === '') return;
+
+    masters.push(input.value);
+
+    saveMasters();
+
+    input.value='';
+
+    renderMasters();
+}
+
+function removeMaster(name){
+
+    masters = masters.filter(m=>m !== name);
+
+    saveMasters();
+
+    renderMasters();
+}
+
+function saveOrder(){
+
+    const master = document.getElementById('master').value;
+
+    if(master === ''){
+        alert('Выберите мастера');
+        return;
+    }
+
+    const order = {
+        master,
+        vin: document.getElementById('vin').value,
+        plate: document.getElementById('plate').value,
+        model: document.getElementById('model').value,
+        owner: document.getElementById('owner').value,
+        phone: document.getElementById('phone').value,
+        works: document.getElementById('works').value,
+        date: new Date().toLocaleString('ru-RU'),
+        status:'Готово'
+    };
+
+    orders.unshift(order);
+
+    saveOrders();
+
+    renderOrders();
+
+    document.getElementById('vin').value='';
+    document.getElementById('plate').value='';
+    document.getElementById('model').value='';
+    document.getElementById('owner').value='';
+    document.getElementById('phone').value='';
+    document.getElementById('works').value='';
+
+    alert('Заказ-наряд сохранен');
+}
+
+function renderOrders(){
+
+    const container = document.getElementById('orders');
+
+    container.innerHTML='';
+
+    if(orders.length === 0){
+        container.innerHTML = '<p>Заказ-нарядов пока нет</p>';
+        return;
+    }
+
+    orders.forEach(order=>{
+
+        container.innerHTML += `
+            <div class="order">
+
+                <h3>${order.model}</h3>
+
+                <p><b>Мастер:</b> ${order.master}</p>
+                <p><b>VIN:</b> ${order.vin}</p>
+                <p><b>Гос номер:</b> ${order.plate}</p>
+                <p><b>Владелец:</b> ${order.owner}</p>
+                <p><b>Телефон:</b> ${order.phone}</p>
+                <p><b>Работы:</b> ${order.works}</p>
+                <p><b>Статус:</b> ${order.status}</p>
+                <p><b>Дата:</b> ${order.date}</p>
+
+            </div>
+        `;
+    });
+}
+
+renderMasters();
+renderOrders();
+
+</script>
+
+</body>
+</html>
